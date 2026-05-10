@@ -1,0 +1,102 @@
+version: "3.8"
+
+services:
+  # ── API GATEWAY ──────────────────────────────
+  api-gateway:
+    build: ./api-gateway
+    ports:
+      - "3000:3000"
+    depends_on:
+      - service-utilisateurs
+      - service-produits
+      - service-commandes
+      - service-paiement
+    networks:
+      - ecommerce-network
+
+  # ── SERVICE UTILISATEURS ─────────────────────
+  service-utilisateurs:
+    build: ./service-utilisateurs
+    ports:
+      - "3001:3001"
+    depends_on:
+      - mongo-utilisateurs
+    environment:
+      - MONGO_URI=mongodb+srv://fatibenchahbi_db_user:6u9XoYJwuNM90AZU@ecommerce-cluster.wrwefks.mongodb.net/utilisateurs_db?appName=ecommerce-cluster
+      - JWT_SECRET=secret_jwt_ecommerce_2024
+    networks:
+      - ecommerce-network
+
+  mongo-utilisateurs:
+    image: mongo:6
+    volumes:
+      - data-utilisateurs:/data/db
+    networks:
+      - ecommerce-network
+
+  # ── SERVICE PRODUITS ─────────────────────────
+  service-produits:
+    build: ./service-produits
+    ports:
+      - "3002:3002"
+    depends_on:
+      - mongo-produits
+    environment:
+      - MONGO_URI=mongodb+srv://fatibenchahbi_db_user:6u9XoYJwuNM90AZU@ecommerce-cluster.wrwefks.mongodb.net/produits_db?appName=ecommerce-cluster
+    networks:
+      - ecommerce-network
+
+  mongo-produits:
+    image: mongo:6
+    volumes:
+      - data-produits:/data/db
+    networks:
+      - ecommerce-network
+
+  # ── SERVICE COMMANDES ────────────────────────
+  service-commandes:
+    build: ./service-commandes
+    ports:
+      - "3003:3003"
+    depends_on:
+      - mongo-commandes
+    environment:
+      - MONGO_URI=mongodb+srv://fatibenchahbi_db_user:6u9XoYJwuNM90AZU@ecommerce-cluster.wrwefks.mongodb.net/commandes_db?appName=ecommerce-cluster
+    networks:
+      - ecommerce-network
+
+  mongo-commandes:
+    image: mongo:6
+    volumes:
+      - data-commandes:/data/db
+    networks:
+      - ecommerce-network
+
+  # ── SERVICE PAIEMENT ─────────────────────────
+  service-paiement:
+    build: ./service-paiement
+    ports:
+      - "3004:3004"
+    depends_on:
+      - mongo-paiement
+    environment:
+      - MONGO_URI=mongodb+srv://fatibenchahbi_db_user:6u9XoYJwuNM90AZU@ecommerce-cluster.wrwefks.mongodb.net/paiement_db?appName=ecommerce-cluster
+    networks:
+      - ecommerce-network
+
+  mongo-paiement:
+    image: mongo:6
+    volumes:
+      - data-paiement:/data/db
+    networks:
+      - ecommerce-network
+
+networks:
+  ecommerce-network:
+    driver: bridge
+
+volumes:
+  data-utilisateurs:
+  data-produits:
+  data-commandes:
+  data-paiement:
